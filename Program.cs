@@ -219,6 +219,7 @@ void Task4()
         {
             for (int i = 0; i < 10; i++)
             {
+                Thread.Sleep(Random.Shared.Next(500, 1500));
                 queue.Add(i + Random.Shared.Next(1, 100));
             }
         }
