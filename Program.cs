@@ -151,10 +151,25 @@ void Task2()
         numbers = [.. Enumerable.Range(0, 1_000_000).Select( _ => Random.Shared.Next(1, 100))];
     }
 }
-void Task3()
-{
 
+async Task Task3()
+{
+    SemaphoreSlim semaphore = new (3, 3);
+    for (int i = 0; i < 20; i++)
+    {
+        var task = PrintMessage();
+    }
+    async Task PrintMessage()
+    {
+        await semaphore.WaitAsync();
+        Console.WriteLine("Начало обработки...");
+        await Task.Delay(Random.Shared.Next(1000, 3000));
+        Console.WriteLine("Завершение обработки...");
+        semaphore.Release();
+    }
+    Task.WaitAll();
 }
+
 void Task4()
 {
 
@@ -185,7 +200,7 @@ try
             case 2:
                 Task2(); break;
             case 3:
-                Task3(); break;
+                await Task3(); break;
             case 4:
                 Task4(); break;
             case 5:
@@ -199,4 +214,3 @@ catch (Exception ex)
 {
     Console.WriteLine(ex.Message);
 }
-
