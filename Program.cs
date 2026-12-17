@@ -133,17 +133,15 @@ void Task2()
     {
         thread.Join();
     }
-    sw.Stop();
     result = partialSum.Sum();
+    sw.Stop();
     Console.WriteLine(result);
     Console.WriteLine($"Время (многопоточно): {sw.Elapsed.TotalMilliseconds:F3} мс");
 
     result = 0;
     sw.Reset();
-    var thread2 = new Thread(() => result = numbers.Sum());
     sw.Start();
-    thread2.Start();
-    thread2.Join();
+    result = numbers.Sum();
     sw.Stop();
     Console.WriteLine(result);
     Console.WriteLine($"Время (в одном потоке): {sw.Elapsed.TotalMilliseconds:F3} мс");
