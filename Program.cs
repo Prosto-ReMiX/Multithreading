@@ -97,14 +97,15 @@
 void Task2()
 {
     Random random = new();
-    List<int> numbers = [];
+    int[] numbers = new int[1000000];
     List<Task> tasks = [];
     int result = 0;
+    int[] partialSum = new int[4];
     object? locker = new();
 
     AddRandomValues();
 
-    int sizePart = numbers.Count / 4;
+    int sizePart = numbers.Length / 4;
 
     for (int i = 0; i < 4; i++)
     {
@@ -112,12 +113,10 @@ void Task2()
         int end = start + sizePart;
         tasks.Add(new Task(() =>
         {
-            lock (locker)
+            for (int j = start; j < end; j++)
             {
-                for (int j = start; j < end; j++)
-                {
-                    result += numbers[j];
-                }
+                partialSum[i] += numbers[j];
+                result += partialSum[i];
             }
         }));
         tasks[i].Start();
