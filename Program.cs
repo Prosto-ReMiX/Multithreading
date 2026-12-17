@@ -98,13 +98,11 @@ void Task1()
 
 void Task2()
 {
-    Random random = new();
     Stopwatch sw = new();
-    int[] numbers = new int[1000000];
+    int[] numbers;
     List<Thread> threads = [];
     int result = 0;
     int[] partialSum = new int[4];
-    object? locker = new();
 
     AddRandomValues();
 
@@ -131,28 +129,24 @@ void Task2()
 
         threads[i].Start();
     }
-    sw.Stop();
     foreach (var thread in threads)
     {
         thread.Join();
     }
+    sw.Stop();
     result = partialSum.Sum();
-    TimeSpan ts = sw.Elapsed;
-    string time = string.Format("{0:00}.{0:00}", ts.Seconds, ts.Milliseconds);
     Console.WriteLine(result);
-    Console.WriteLine($"Параллельная обработка: {time}");
+    Console.WriteLine($"Время (многопоточно): {sw.Elapsed.TotalMilliseconds:F3} мс");
 
     result = 0;
     sw.Reset();
     var thread2 = new Thread(() => result = numbers.Sum());
     sw.Start();
     thread2.Start();
-    sw.Stop();
     thread2.Join();
-    ts = sw.Elapsed;
-    time = string.Format("{0:00}.{0:00}", ts.Seconds, ts.Milliseconds);
+    sw.Stop();
     Console.WriteLine(result);
-    Console.WriteLine($"Обработка в одном потоке: {time}");
+    Console.WriteLine($"Время (в одном потоке): {sw.Elapsed.TotalMilliseconds:F3} мс");
 
     void AddRandomValues()
     {
