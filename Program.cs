@@ -154,11 +154,17 @@ void Task2()
 
 async Task Task3()
 {
+    Stopwatch sw = new();
     SemaphoreSlim semaphore = new (3, 3);
+    sw.Start();
     for (int i = 0; i < 20; i++)
     {
         var task = PrintMessage();
+        await Task.WhenAny(task);
     }
+    sw.Stop();
+    Console.WriteLine($"Время: {sw.Elapsed.TotalSeconds:F3} сек");
+
     async Task PrintMessage()
     {
         await semaphore.WaitAsync();
@@ -167,7 +173,6 @@ async Task Task3()
         Console.WriteLine("Завершение обработки...");
         semaphore.Release();
     }
-    Task.WaitAll();
 }
 
 void Task4()
