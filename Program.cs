@@ -100,20 +100,24 @@ void Task2()
     List<int> numbers = [];
     List<Task> tasks = [];
     int result = 0;
-    int sizePart = numbers.Count / 4;
     object? locker = new();
 
     AddRandomValues();
 
-    for (int i = 0; i < 5; i++)
+    int sizePart = numbers.Count / 4;
+
+    for (int i = 0; i < 4; i++)
     {
         int start = i * sizePart;
         int end = start + sizePart;
         tasks.Add(new Task(() =>
         {
-            for (int j = start; j < end; j++)
+            lock (locker)
             {
-                result += numbers[j];
+                for (int j = start; j < end; j++)
+                {
+                    result += numbers[j];
+                }
             }
         }));
         tasks[i].Start();
@@ -154,7 +158,7 @@ try
         {
             Console.WriteLine("Введите номер задачи для выполнения: ");
             input = Console.ReadLine();
-            numberOfTask = Int32.Parse(input);
+            _ = int.TryParse(input, out numberOfTask);
         }
         switch (numberOfTask)
         {
