@@ -156,22 +156,35 @@ async Task Task3()
 {
     Stopwatch sw = new();
     SemaphoreSlim semaphore = new (3, 3);
+    List<Task> tasks = [];
+
     sw.Start();
     for (int i = 0; i < 20; i++)
     {
-        var task = PrintMessage();
-        await Task.WhenAny(task);
+        tasks.Add(PrintMessage(i + 1));
     }
+    await Task.WhenAll(tasks);
     sw.Stop();
     Console.WriteLine($"Время: {sw.Elapsed.TotalSeconds:F3} сек");
 
-    async Task PrintMessage()
+    async Task PrintMessage(int number)
     {
         await semaphore.WaitAsync();
-        Console.WriteLine("Начало обработки...");
-        await Task.Delay(Random.Shared.Next(1000, 3000));
-        Console.WriteLine("Завершение обработки...");
-        semaphore.Release();
+        try
+        {
+            Console.WriteLine($"{number} Начало обработки...");
+            await Task.Delay(Random.Shared.Next(1000, 3000));
+            Console.WriteLine($"{number} Завершение обработки...");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        finally
+        {
+            
+            semaphore.Release();
+        } 
     }
 }
 
