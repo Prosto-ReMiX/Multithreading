@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.Concurrent;
+using System.Diagnostics;
 
 void Task1()
 {
@@ -172,9 +173,9 @@ async Task Task3()
         await semaphore.WaitAsync();
         try
         {
-            Console.WriteLine($"{number} Начало обработки...");
+            Console.WriteLine($"[{number}] Начало обработки...");
             await Task.Delay(Random.Shared.Next(1000, 3000));
-            Console.WriteLine($"{number} Завершение обработки...");
+            Console.WriteLine($"[{number}] Завершение обработки...");
         }
         catch (Exception ex)
         {
@@ -190,7 +191,42 @@ async Task Task3()
 
 void Task4()
 {
+    using var queue = new BlockingCollection<int>();
+    List<Thread> threads = [];
+    threads.Add(new Thread(Consumer));
+    threads.Add(new Thread(Producer));
 
+    foreach (var thread in threads)
+    {
+        thread.Start();
+    }
+    foreach (var thread in threads)
+    {
+        thread.Join();
+    }
+
+    void Consumer()
+    {
+        foreach (var item in queue.GetConsumingEnumerable())
+        {
+            Console.WriteLine($"Обработано: {item}");
+        }
+    }
+
+    void Producer()
+    {
+        try
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                queue.Add(i + Random.Shared.Next(1, 100));
+            }
+        }
+        finally
+        {
+            queue.CompleteAdding();
+        }
+    }
 }
 
 int numberOfTask = 0;
