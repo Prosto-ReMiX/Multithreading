@@ -1,4 +1,6 @@
-﻿void Task1()
+﻿using System.Diagnostics;
+
+void Task1()
 {
     int generalCounter = 0;
     object locker = new();
@@ -97,8 +99,9 @@
 void Task2()
 {
     Random random = new();
+    Stopwatch sw = new();
     int[] numbers = new int[1000000];
-    List<Task> tasks = [];
+    List<Thread> threads = [];
     int result = 0;
     int[] partialSum = new int[4];
     object? locker = new();
@@ -107,25 +110,49 @@ void Task2()
 
     int sizePart = numbers.Length / 4;
 
+    sw.Start();
     for (int i = 0; i < 4; i++)
     {
-        int start = i * sizePart;
+        int index = i;
+        int start = index * sizePart;
         int end = start + sizePart;
-        tasks.Add(new Task(() =>
+
+        threads.Add(new Thread(() =>
         {
+            int sum = 0;
+
             for (int j = start; j < end; j++)
             {
-                partialSum[i] += numbers[j];
-                result += partialSum[i];
+                sum += numbers[j];
             }
+
+            partialSum[index] = sum;
         }));
-        tasks[i].Start();
+
+        threads[i].Start();
     }
-    foreach (var task in tasks)
+    sw.Stop();
+    foreach (var thread in threads)
     {
-        task.Wait();
+        thread.Join();
     }
+    result = partialSum.Sum();
+    TimeSpan ts = sw.Elapsed;
+    string time = string.Format("{0:00}.{0:00}", ts.Seconds, ts.Milliseconds);
     Console.WriteLine(result);
+    Console.WriteLine($"Параллельная обработка: {time}");
+
+    result = 0;
+    sw.Reset();
+    var thread2 = new Thread(() => result = numbers.Sum());
+    sw.Start();
+    thread2.Start();
+    sw.Stop();
+    thread2.Join();
+    ts = sw.Elapsed;
+    time = string.Format("{0:00}.{0:00}", ts.Seconds, ts.Milliseconds);
+    Console.WriteLine(result);
+    Console.WriteLine($"Обработка в одном потоке: {time}");
 
     void AddRandomValues()
     {
